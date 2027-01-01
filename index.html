@@ -103,11 +103,11 @@ main{padding-top:12px}
 .del svg{width:16px;height:16px}
 .del:active{background:var(--bg);color:var(--ink)}
 .addrow{cursor:text}
-.addrow .plus{width:24px;height:24px;border-radius:8px;border:2px dashed var(--acc);display:grid;place-items:center;color:var(--acck);flex:none}
-.addrow .plus svg{width:14px;height:14px}
-.addrow input{flex:1;border:0;background:none;font-size:15.5px;min-height:38px;outline:none;padding:0}
+.addrow input[type=text]{flex:1;min-width:0;width:auto;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px;outline:none;appearance:none;-webkit-appearance:none}
+.addrow input[type=text]:focus{border-color:var(--acc)}
 .addrow input::placeholder{color:var(--faint)}
-.addb{min-height:36px;padding:0 14px;border-radius:10px;background:var(--soft);color:var(--acck);font-weight:700;font-size:14px;flex:none}
+.addb{height:42px;padding:0 16px;border-radius:12px;background:var(--acck);color:#fff;font-weight:700;font-size:14.5px;flex:none;margin-right:-4px}
+body.typing nav{display:none}
 .hint{font-size:12.5px;color:var(--mut);margin:8px 2px 0}
 .seg{display:flex;background:var(--seg);border-radius:12px;padding:3px;margin:16px 0 0}
 .seg button{flex:1;min-height:36px;border-radius:10px;font-size:14px;font-weight:700;color:var(--mut);text-align:center}
@@ -115,8 +115,8 @@ main{padding-top:12px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 14px}
 .it{display:flex;align-items:center;gap:12px;min-height:56px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
 .it:first-child{border-top:0}
-.it input{appearance:none;-webkit-appearance:none;margin:0;width:24px;height:24px;border-radius:8px;border:2px solid var(--chk);flex:none;background:var(--card);cursor:pointer}
-.it input:checked{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/15px no-repeat;border-color:var(--acc)}
+.it input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:0;width:24px;height:24px;border-radius:8px;border:2px solid var(--chk);flex:none;background:var(--card);cursor:pointer}
+.it input[type=checkbox]:checked{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/15px no-repeat;border-color:var(--acc)}
 .it .nm{flex:1;font-size:15.5px}
 .it .nm small{display:block;color:var(--mut);font-size:12.5px}
 .it em{font-style:normal;font-weight:700;white-space:nowrap;font-size:14.5px;font-variant-numeric:tabular-nums}
@@ -514,7 +514,7 @@ function renderShop(){
  let h=`<div class="sum">${ring(left,total)}<div><b>${left?left+' thing'+(left===1?'':'s')+' left to buy':'All done'}</b><span>${total-left} ticked so far</span></div></div>`;
  h+=`<div class="st"><h3>My list</h3>${S.extra.some(x=>x.d)?'<button class="lk" type="button" data-a="clearmine">Clear ticked</button>':''}</div><div class="box mine">`;
  h+=S.extra.slice().sort((a,b)=>(!!a.d-!!b.d)).map(x=>`<div class="it mi${x.d?' done':''}"><label class="ml"><input type="checkbox" data-x="${esc(x.id)}"${x.d?' checked':''} aria-label="${esc(x.t)}"><span class="nm">${esc(x.t)}</span></label><button class="del" type="button" data-a="delx" data-id="${esc(x.id)}" aria-label="Remove ${esc(x.t)}">${ic('x',2.2)}</button></div>`).join('');
- h+=`<form class="it addrow" id="extraform"><span class="plus" aria-hidden="true">${ic('plus',2.4)}</span><input id="f-extra" type="text" placeholder="Add an item" aria-label="Add to my list" enterkeyhint="done" autocomplete="off"><button class="addb" type="submit">Add</button></form></div>`;
+ h+=`<form class="it addrow" id="extraform"><input id="f-extra" type="text" placeholder="Add an item" aria-label="Add to my list" enterkeyhint="done" autocomplete="off"><button class="addb" type="submit">Add</button></form></div>`;
  h+=`<p class="hint">Things that aren’t for the dinners. They stay from week to week until you tick and clear them.</p>`;
  h+=`<div class="seg" role="group" aria-label="Sort the list"><button type="button" data-a="view" data-v="aisle" aria-pressed="${S.shopView==='aisle'}">By aisle</button><button type="button" data-a="view" data-v="dinner" aria-pressed="${S.shopView==='dinner'}">By dinner</button></div>`;
  if(!L.length){h+='<p class="empty">Nothing to buy for the dinners yet. Plan some on the Week tab.</p>';$('v-shop').innerHTML=h;bindAdd();return}
@@ -633,6 +633,10 @@ document.addEventListener('click',e=>{
  else if(a==='view'){S.shopView=b.dataset.v;save();render()}
  else if(a==='clearmine'){undoState=snap();S.extra=S.extra.filter(x=>!x.d);save();render();toast('Cleared ticked items',true)}
 });
+// hide the bottom bar while typing, so it can't cover a text box above the keyboard
+const isText=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&/^(text|search|number)$/.test(el.type)));
+document.addEventListener('focusin',e=>{if(isText(e.target)){document.body.classList.add('typing');if(e.target.id==='f-extra')setTimeout(()=>{try{e.target.scrollIntoView({block:'center'})}catch(_){}},300)}});
+document.addEventListener('focusout',e=>{if(isText(e.target))setTimeout(()=>{if(!isText(document.activeElement))document.body.classList.remove('typing')},50)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('ownsheet').classList.remove('on')}});
 window.addEventListener('focus',()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()});
 render();
