@@ -97,14 +97,17 @@ main{padding-top:12px}
 .st h3{font-size:16px;font-weight:700;margin:0}
 .lk{font-size:13.5px;color:var(--acck);font-weight:700;min-height:36px;padding:0 4px;display:inline-flex;align-items:center}
 .st .cn{font-size:13px;color:var(--acck);font-weight:700}
-.pills{display:flex;flex-wrap:wrap;gap:7px}
-.pl{min-height:36px;border-radius:18px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;background:var(--card);border:1px solid var(--line)}
-.pl.done{color:var(--faint);text-decoration:line-through}
-.pl.add{border:1.5px dashed var(--acc);color:var(--acck);background:none}
-.pl svg{width:15px;height:15px}
-.addrow{display:flex;gap:8px;margin:10px 0 0}
-.addrow input{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
-.addrow .pill{flex:none}
+.mine .mi{cursor:default}
+.mine .ml{flex:1;display:flex;align-items:center;gap:12px;cursor:pointer;min-height:38px}
+.del{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--faint);flex:none;margin-right:-6px}
+.del svg{width:16px;height:16px}
+.del:active{background:var(--bg);color:var(--ink)}
+.addrow{cursor:text}
+.addrow .plus{width:24px;height:24px;border-radius:8px;border:2px dashed var(--acc);display:grid;place-items:center;color:var(--acck);flex:none}
+.addrow .plus svg{width:14px;height:14px}
+.addrow input{flex:1;border:0;background:none;font-size:15.5px;min-height:38px;outline:none;padding:0}
+.addrow input::placeholder{color:var(--faint)}
+.addb{min-height:36px;padding:0 14px;border-radius:10px;background:var(--soft);color:var(--acck);font-weight:700;font-size:14px;flex:none}
 .hint{font-size:12.5px;color:var(--mut);margin:8px 2px 0}
 .seg{display:flex;background:var(--seg);border-radius:12px;padding:3px;margin:16px 0 0}
 .seg button{flex:1;min-height:36px;border-radius:10px;font-size:14px;font-weight:700;color:var(--mut);text-align:center}
@@ -360,7 +363,7 @@ S.seeded=S.seeded||(S.seed1?['Coffee beans','Eggs','Milk','Dishwashing liquid']:
 ['Coffee beans','Eggs','Milk','Dishwashing liquid','Flowers'].forEach((t,j)=>{if(S.seeded.includes(t))return;if(!S.extra.some(x=>x.t.toLowerCase()===t.toLowerCase()))S.extra.push({id:'s'+j+'-'+Date.now(),t});S.seeded.push(t)});
 save();
 
-let tab='week',filt='all',q='',searchOn=false,addOn=false,undoState=null,tt=0;
+let tab='week',filt='all',q='',searchOn=false,refocus=false,undoState=null,tt=0;
 S.shopView=S.shopView==='dinner'?'dinner':'aisle';
 const $=id=>document.getElementById(id);
 function snap(){return JSON.stringify(S)}
@@ -509,11 +512,10 @@ function itemRow(e,qty,sub){const done=!!S.ticks[e.key];return `<label class="it
 function renderShop(){
  const {L,left,total}=counts();
  let h=`<div class="sum">${ring(left,total)}<div><b>${left?left+' thing'+(left===1?'':'s')+' left to buy':'All done'}</b><span>${total-left} ticked so far</span></div></div>`;
- h+=`<div class="st"><h3>My list</h3>${S.extra.some(x=>x.d)?'<button class="lk" type="button" data-a="clearmine">Clear ticked</button>':''}</div><div class="pills">`;
- h+=S.extra.slice().sort((a,b)=>(!!a.d-!!b.d)).map(x=>`<button class="pl${x.d?' done':''}" type="button" data-a="mx" data-id="${esc(x.id)}" aria-pressed="${!!x.d}">${esc(x.t)}</button>`).join('');
- h+=`<button class="pl add" type="button" data-a="addmine">${ic('plus',2.4)}Add</button></div>`;
- h+=`<form class="addrow" id="extraform"${addOn?'':' hidden'}><input id="f-extra" type="text" placeholder="Add anything, like bananas or shampoo" aria-label="Add to my list" enterkeyhint="done" autocomplete="off"><button class="pill a" type="submit">Add</button></form>`;
- h+=`<p class="hint">${S.extra.length?'Tap an item to tick it. Clear ticked takes them off; the rest stay from week to week.':'Things to buy that aren’t for the dinners. They stay here from week to week.'}</p>`;
+ h+=`<div class="st"><h3>My list</h3>${S.extra.some(x=>x.d)?'<button class="lk" type="button" data-a="clearmine">Clear ticked</button>':''}</div><div class="box mine">`;
+ h+=S.extra.slice().sort((a,b)=>(!!a.d-!!b.d)).map(x=>`<div class="it mi${x.d?' done':''}"><label class="ml"><input type="checkbox" data-x="${esc(x.id)}"${x.d?' checked':''} aria-label="${esc(x.t)}"><span class="nm">${esc(x.t)}</span></label><button class="del" type="button" data-a="delx" data-id="${esc(x.id)}" aria-label="Remove ${esc(x.t)}">${ic('x',2.2)}</button></div>`).join('');
+ h+=`<form class="it addrow" id="extraform"><span class="plus" aria-hidden="true">${ic('plus',2.4)}</span><input id="f-extra" type="text" placeholder="Add an item" aria-label="Add to my list" enterkeyhint="done" autocomplete="off"><button class="addb" type="submit">Add</button></form></div>`;
+ h+=`<p class="hint">Things that aren’t for the dinners. They stay from week to week until you tick and clear them.</p>`;
  h+=`<div class="seg" role="group" aria-label="Sort the list"><button type="button" data-a="view" data-v="aisle" aria-pressed="${S.shopView==='aisle'}">By aisle</button><button type="button" data-a="view" data-v="dinner" aria-pressed="${S.shopView==='dinner'}">By dinner</button></div>`;
  if(!L.length){h+='<p class="empty">Nothing to buy for the dinners yet. Plan some on the Week tab.</p>';$('v-shop').innerHTML=h;bindAdd();return}
  h+=`<div class="st" style="margin-bottom:0"><h3>For this week’s dinners</h3>${Object.keys(S.ticks).length?'<button class="lk" type="button" data-a="untick">Untick all</button>':''}</div>`;
@@ -538,8 +540,8 @@ function renderShop(){
 }
 function bindAdd(){
  const f=$('extraform');if(!f)return;
- f.addEventListener('submit',e=>{e.preventDefault();const v=$('f-extra').value.trim();if(!v)return;S.extra.push({id:'e'+Date.now(),t:v});save();render();const i=$('f-extra');if(i)i.focus()});
- if(addOn)$('f-extra').focus({preventScroll:false});
+ f.addEventListener('submit',e=>{e.preventDefault();const v=$('f-extra').value.trim();if(!v)return;S.extra.push({id:'e'+Date.now(),t:v});save();refocus=true;render()});
+ if(refocus){refocus=false;$('f-extra').focus({preventScroll:true})}
 }
 function render(){renderChrome();if(tab==='week')renderWeek();if(tab==='shop')renderShop();if(tab==='rec')renderRec()}
 
@@ -599,9 +601,10 @@ $('ownform').addEventListener('submit',e=>{
  const ix=S.mine.findIndex(x=>x.id===r.id);if(ix>=0)S.mine[ix]=r;else S.mine.push(r);
  delete DC[r.id];save();$('ownform').reset();$('ownsheet').classList.remove('on');filt='mine';toast('Saved '+n,false);render();
 });
-document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k==null)return;if(e.target.checked)S.ticks[k]=1;else delete S.ticks[k];save();render()});
+document.addEventListener('change',e=>{const xi=e.target.dataset&&e.target.dataset.x;if(xi!=null){const it=S.extra.find(x=>x.id===xi);if(it){it.d=e.target.checked?1:0;save();render()}return}
+ const k=e.target.dataset&&e.target.dataset.k;if(k==null)return;if(e.target.checked)S.ticks[k]=1;else delete S.ticks[k];save();render()});
 
-function setTab(t){tab=t;['week','shop','rec'].forEach(x=>{$('v-'+x).hidden=x!==t});if(t!=='rec'){searchOn=false}if(t!=='shop')addOn=false;closeSheet();window.scrollTo(0,0);render()}
+function setTab(t){tab=t;['week','shop','rec'].forEach(x=>{$('v-'+x).hidden=x!==t});if(t!=='rec'){searchOn=false}closeSheet();window.scrollTo(0,0);render()}
 
 document.addEventListener('click',e=>{
  const tb=e.target.closest('[data-tab]');if(tb){setTab(tb.dataset.tab);return}
@@ -625,8 +628,8 @@ document.addEventListener('click',e=>{
  else if(a==='editown'){closeSheet();openOwn(rec(id))}
  else if(a==='delown'){undoState=snap();S.mine=S.mine.filter(r=>r.id!==id);S.days=S.days.map(d=>d.r===id?{r:null}:d);save();closeSheet();render();toast('Deleted',true)}
  else if(a==='untick'){undoState=snap();S.ticks={};save();render();toast('Unticked everything',true)}
- else if(a==='mx'){const it=S.extra.find(x=>x.id===id);if(it){it.d=it.d?0:1;save();render()}}
- else if(a==='addmine'){addOn=true;if(tab!=='shop')setTab('shop');else render();const inp=$('f-extra');if(inp){inp.focus();inp.scrollIntoView({block:'center'})}}
+ else if(a==='delx'){const it=S.extra.find(x=>x.id===id);if(it){undoState=snap();S.extra=S.extra.filter(x=>x.id!==id);save();render();toast('Removed '+it.t,true)}}
+ else if(a==='addmine'){if(tab!=='shop')setTab('shop');const inp=$('f-extra');if(inp){inp.focus();inp.scrollIntoView({block:'center'})}}
  else if(a==='view'){S.shopView=b.dataset.v;save();render()}
  else if(a==='clearmine'){undoState=snap();S.extra=S.extra.filter(x=>!x.d);save();render();toast('Cleared ticked items',true)}
 });
